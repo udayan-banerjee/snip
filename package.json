@@ -1,0 +1,34 @@
+{
+  "name": "snip",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "ping": "node scripts/ping.js",
+    "migrate": "node scripts/migrate.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/udayan-banerjee/snip.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/udayan-banerjee/snip/issues"
+  },
+  "homepage": "https://github.com/udayan-banerjee/snip#readme",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}
