@@ -8,7 +8,7 @@ export function useTestApp() {
   const url = process.env.TEST_DATABASE_URL;
   if (!url) throw new Error('TEST_DATABASE_URL is not set');
   const pool = createPool(url);
-  const app = createApp(pool);
+  const app = createApp(pool, { rateLimit: false }); // tests create far more than 10 links a minute
 
   beforeAll(async () => { await migrate(pool); });
   beforeEach(async () => { await pool.query('TRUNCATE short_urls RESTART IDENTITY'); });

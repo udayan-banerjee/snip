@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import { useTestApp } from './helpers.js';
+import { createApp } from '../src/app.js';
 
 const { app, pool } = useTestApp();
 
@@ -128,5 +129,35 @@ describe('GET /shorten/:shortCode/stats', () => {
     );
     const res = await request(app).get(`/shorten/${link.shortCode}/stats`);
     expect(res.body.accessCount).toBe(50);
+  });
+});
+describe('protections', () => {
+  it('answers 503 on create when ALLOW_CREATE is off, but existing links still work', async () => {
+    const link = await createLink();
+    const closed = createApp(pool, { allowCreate: false, rateLimit: false });
+
+    const res = await request(closed).post('/shorten').send({ url: 'https://example.com/page' });
+    expect(res.status).toBe(503);
+    expect(res.body.errors).toEqual(['Creating new links is temporarily disabled']);
+    expect((await request(closed).get(`/shorten/${link.shortCode}`)).status).toBe(200);
+  });
+
+  it('rate-limits the 11th create in a minute with 429', async () => {
+    const limited = createApp(pool);
+    for (let i = 0; i < 10; i++) {
+      const ok = await request(limited).post('/shorten').send({ url: 'https://example.com/page' });
+      expect(ok.status).toBe(201);
+    }
+    const res = await request(limited).post('/shorten').send({ url: 'https://example.com/page' });
+    expect(res.status).toBe(429);
+    expect(Array.isArray(res.body.errors)).toBe(true);
+  });
+});
+
+describe('GET /health', () => {
+  it('returns ok when the database answers', async () => {
+    const res = await request(app).get('/health');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ ok: true });
   });
 });

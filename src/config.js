@@ -9,4 +9,5 @@ function required(name) {
 export const config = {
   databaseUrl: required('DATABASE_URL'),
   port: Number(process.env.PORT ?? 3000),
+  allowCreate: process.env.ALLOW_CREATE !== 'false', // creation is on unless explicitly turned off
 };

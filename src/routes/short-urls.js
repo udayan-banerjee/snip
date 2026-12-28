@@ -7,10 +7,14 @@ import { validateAlias } from "../domain/alias.js";
 
 const NOT_FOUND = { errors: ["Short URL not found"] };
 
-export function shortUrlRoutes(pool) {
+export function shortUrlRoutes(pool, { allowCreate = true } = {}) {
   const router = Router();
 
   router.post("/shorten", async (req, res) => {
+    if (!allowCreate) {
+      res.status(503).json({ errors: ["Creating new links is temporarily disabled"] });
+      return;
+    }
     const check = validateCreateInput(req.body);
     if (!check.ok) {
       res.status(400).json({ errors: check.errors });
